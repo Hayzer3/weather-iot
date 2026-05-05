@@ -1,0 +1,396 @@
+[
+    {
+        "id": "83b506d883524410",
+        "type": "tab",
+        "label": "Flow 1",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "b7390f72e3aed1f5",
+        "type": "http request",
+        "z": "83b506d883524410",
+        "name": "",
+        "method": "GET",
+        "ret": "txt",
+        "paytoqs": "ignore",
+        "url": "https://api.openweathermap.org/data/2.5/weather?q=Sao+Paulo&units=metric&appid=24b7a0f68b298a36d98e8e42e885e36d",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 390,
+        "y": 140,
+        "wires": [
+            [
+                "5049211b7645caf9"
+            ]
+        ]
+    },
+    {
+        "id": "5049211b7645caf9",
+        "type": "json",
+        "z": "83b506d883524410",
+        "name": "",
+        "property": "payload",
+        "action": "",
+        "pretty": false,
+        "x": 550,
+        "y": 140,
+        "wires": [
+            [
+                "cc81527fad980248"
+            ]
+        ]
+    },
+    {
+        "id": "0505c3a121dcdb53",
+        "type": "function",
+        "z": "83b506d883524410",
+        "name": "Filtro",
+        "func": "var t = msg.payload.temperatura;\nvar h = msg.payload.umidade;\nmsg.query = \"INSERT INTO TB_CLIMA_IOT (ORIGEM, TEMPERATURA, UMIDADE) VALUES ('ESP32_SIM', \" + t + \", \" + h + \")\";\nmsg.payload = t; // Para o Gauge\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 530,
+        "y": 220,
+        "wires": [
+            [
+                "7d80c56d864a616d",
+                "42e001b938262b7a",
+                "8c659194c73f6533"
+            ]
+        ]
+    },
+    {
+        "id": "7d80c56d864a616d",
+        "type": "ui_gauge",
+        "z": "83b506d883524410",
+        "name": "",
+        "group": "9356ac8bfdd23866",
+        "order": 0,
+        "width": 0,
+        "height": 0,
+        "gtype": "gage",
+        "title": "Temperatura Local",
+        "label": "units",
+        "format": "{{value}}",
+        "min": 0,
+        "max": "50",
+        "colors": [
+            "#00b500",
+            "#e6e600",
+            "#ca3838"
+        ],
+        "seg1": "",
+        "seg2": "",
+        "diff": false,
+        "className": "",
+        "x": 730,
+        "y": 240,
+        "wires": []
+    },
+    {
+        "id": "194345d79bfaa97a",
+        "type": "ui_chart",
+        "z": "83b506d883524410",
+        "name": "",
+        "group": "9356ac8bfdd23866",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "label": "Histórico de Temperatura",
+        "chartType": "line",
+        "legend": "false",
+        "xformat": "HH:mm:ss",
+        "interpolate": "linear",
+        "nodata": "",
+        "dot": false,
+        "ymin": "",
+        "ymax": "",
+        "removeOlder": 1,
+        "removeOlderPoints": "",
+        "removeOlderUnit": "3600",
+        "cutout": 0,
+        "useOneColor": false,
+        "useUTC": false,
+        "colors": [
+            "#1f77b4",
+            "#aec7e8",
+            "#ff7f0e",
+            "#2ca02c",
+            "#98df8a",
+            "#d62728",
+            "#ff9896",
+            "#9467bd",
+            "#c5b0d5"
+        ],
+        "outputs": 1,
+        "useDifferentColor": false,
+        "className": "",
+        "x": 970,
+        "y": 300,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "4f31def9654776a7",
+        "type": "inject",
+        "z": "83b506d883524410",
+        "name": "timestamp",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 120,
+        "y": 140,
+        "wires": [
+            [
+                "b7390f72e3aed1f5"
+            ]
+        ]
+    },
+    {
+        "id": "cc81527fad980248",
+        "type": "function",
+        "z": "83b506d883524410",
+        "name": "function 2",
+        "func": "// A API retorna umidade em msg.payload.main.humidity\nvar temp_api = msg.payload.main.temp;\nvar hum_api = msg.payload.main.humidity;\n\n// Agora o INSERT leva os dois valores\nmsg.query = \"INSERT INTO TB_CLIMA_IOT (ORIGEM, TEMPERATURA, UMIDADE) VALUES ('API', \" + temp_api + \", \" + hum_api + \")\";\n\n// Mantemos o payload como temperatura para o Gauge\nmsg.payload = temp_api;\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 720,
+        "y": 120,
+        "wires": [
+            [
+                "9b08c3baacc0b805",
+                "42e001b938262b7a"
+            ]
+        ]
+    },
+    {
+        "id": "f6a17a3a52eb49b9",
+        "type": "mqtt in",
+        "z": "83b506d883524410",
+        "name": "",
+        "topic": "fiap/estacao/dados",
+        "qos": "2",
+        "datatype": "auto-detect",
+        "broker": "ca916e3c76a9092c",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 230,
+        "y": 220,
+        "wires": [
+            [
+                "3db8b527103310be"
+            ]
+        ]
+    },
+    {
+        "id": "3db8b527103310be",
+        "type": "json",
+        "z": "83b506d883524410",
+        "name": "",
+        "property": "payload.main.temp",
+        "action": "",
+        "pretty": false,
+        "x": 390,
+        "y": 220,
+        "wires": [
+            [
+                "0505c3a121dcdb53"
+            ]
+        ]
+    },
+    {
+        "id": "9b08c3baacc0b805",
+        "type": "ui_gauge",
+        "z": "83b506d883524410",
+        "name": "",
+        "group": "9356ac8bfdd23866",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "gtype": "gage",
+        "title": "Temperatura API",
+        "label": "units",
+        "format": "{{value}}",
+        "min": 0,
+        "max": "50",
+        "colors": [
+            "#00b500",
+            "#e6e600",
+            "#ca3838"
+        ],
+        "seg1": "",
+        "seg2": "",
+        "diff": false,
+        "className": "",
+        "x": 910,
+        "y": 100,
+        "wires": []
+    },
+    {
+        "id": "8c659194c73f6533",
+        "type": "function",
+        "z": "83b506d883524410",
+        "name": "Comparador",
+        "func": "if (msg.tempLocal > 35) {\n    msg.payload = \"ALERTA: Temperatura elevada na estufa!\";\n    return msg;\n}",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 710,
+        "y": 300,
+        "wires": [
+            [
+                "194345d79bfaa97a"
+            ]
+        ]
+    },
+    {
+        "id": "42e001b938262b7a",
+        "type": "oracledb",
+        "z": "83b506d883524410",
+        "name": "",
+        "usequery": false,
+        "query": "INSERT INTO oracleTableName\n\t(fieldName1, fieldName2, Fieldname3)\n\tVALUES (\n\t\t:valueOfValuesArrayIndex0,\n\t\t:valueOfValuesArrayIndex1,\n\t\t:valueOfValuesArrayIndex2,\n\t)",
+        "usemappings": false,
+        "mappings": "[\n\t\"location.of.first.array.index.field.in.msg.payload\",\n\t\"location.of.second.array.index.field\",\n\t\"last_array_indexfield.in[3]\"\n]",
+        "server": "f358bf9e14ed66fd",
+        "resultaction": "multi",
+        "resultlimit": 100,
+        "x": 720,
+        "y": 180,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "9f9e4eb5f94a5037",
+        "type": "inject",
+        "z": "83b506d883524410",
+        "name": "inject",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "{\"temperatura\": 21.8, \"umidade\": 62}",
+        "payloadType": "json",
+        "x": 430,
+        "y": 340,
+        "wires": [
+            [
+                "0505c3a121dcdb53"
+            ]
+        ]
+    },
+    {
+        "id": "9356ac8bfdd23866",
+        "type": "ui_group",
+        "name": "dashb",
+        "tab": "06f9b731ae86b853",
+        "order": 1,
+        "disp": true,
+        "width": 6,
+        "collapse": false,
+        "className": ""
+    },
+    {
+        "id": "ca916e3c76a9092c",
+        "type": "mqtt-broker",
+        "name": "",
+        "broker": "f64db21019354f1b904f3473c8390e58.s1.eu.hivemq.cloud",
+        "port": "8883",
+        "tls": "",
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": true,
+        "protocolVersion": "5",
+        "keepalive": 60,
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthRetain": "false",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closeQos": "0",
+        "closeRetain": "false",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willRetain": "false",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
+    },
+    {
+        "id": "f358bf9e14ed66fd",
+        "type": "oracle-server",
+        "connectionname": "fiap",
+        "tnsname": "",
+        "connectiontype": "Classic",
+        "instantclientpath": "C:\\oracle\\instantclient_23_0",
+        "host": "oracle.fiap.com.br",
+        "port": 1521,
+        "db": "orcl",
+        "poolmin": "",
+        "poolmax": 4,
+        "pooltimeout": 60
+    },
+    {
+        "id": "06f9b731ae86b853",
+        "type": "ui_tab",
+        "name": "estação",
+        "icon": "dashboard",
+        "disabled": false,
+        "hidden": false
+    },
+    {
+        "id": "cefc903d0c6a16b3",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-dashboard": "3.6.6",
+            "node-red-contrib-oracledb-mod": "0.7.6"
+        }
+    }
+]
